@@ -1,0 +1,295 @@
+@import "tailwindcss";
+
+/*
+ * Live 3-Theme Palette System (controlled from Admin -> Theme Switcher, saved in MongoDB)
+ * Default: "midnight" (Midnight Navy + Sky Blue / Amber)
+ * Alt 1:   "emerald-teal" (Deep Forest + Emerald / Teal — two-shaded dark)
+ * Alt 2:   "violet-rose" (Twilight Indigo + Violet / Rose — two-shaded dark)
+ */
+:root,
+html[data-theme="midnight"] {
+  --theme-bg: #0f172a;
+  --theme-panel: #1e293b;
+  --theme-accent: #7dd3fc;
+  --theme-accent-rgb: 125, 211, 252;
+  --theme-text: #f8fafc;
+  --theme-text-rgb: 248, 250, 252;
+  --theme-muted: #cbd5e1;
+  --theme-highlight: #fbbf24;
+  --theme-highlight-rgb: 251, 191, 36;
+  --theme-shimmer-mid: #e0f2fe;
+}
+
+html[data-theme="emerald-teal"] {
+  --theme-bg: #091714;
+  --theme-panel: #112822;
+  --theme-accent: #34d399;
+  --theme-accent-rgb: 52, 211, 153;
+  --theme-text: #f0fdf8;
+  --theme-text-rgb: 240, 253, 248;
+  --theme-muted: #bddbd0;
+  --theme-highlight: #2dd4bf;
+  --theme-highlight-rgb: 45, 212, 191;
+  --theme-shimmer-mid: #a7f3d0;
+}
+
+html[data-theme="violet-rose"] {
+  --theme-bg: #120f24;
+  --theme-panel: #1f1a3a;
+  --theme-accent: #a78bfa;
+  --theme-accent-rgb: 167, 139, 250;
+  --theme-text: #f5f3ff;
+  --theme-text-rgb: 245, 243, 255;
+  --theme-muted: #cfc9e8;
+  --theme-highlight: #f472b6;
+  --theme-highlight-rgb: 244, 114, 182;
+  --theme-shimmer-mid: #ddd6fe;
+}
+
+@theme inline {
+  --color-navy: var(--theme-bg);
+  --color-slate-panel: var(--theme-panel);
+  --color-sky-accent: var(--theme-accent);
+  --color-soft-white: var(--theme-text);
+  --color-silver: var(--theme-muted);
+  --color-amber-highlight: var(--theme-highlight);
+
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--theme-bg);
+    color: var(--theme-text);
+    color-scheme: dark;
+    transition: background-color 260ms ease, color 260ms ease;
+  }
+
+  body {
+    background-color: var(--theme-bg);
+    color: var(--theme-text);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--theme-accent);
+    outline-offset: 2px;
+  }
+}
+
+.bg-subtle-grid {
+  background-image:
+    linear-gradient(to right, rgba(var(--theme-text-rgb), 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--theme-text-rgb), 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.perspective-stage {
+  perspective: 1100px;
+}
+
+/* Cursor-reactive ambient aurora (updates via CSS vars — zero React re-renders) */
+.home-aurora {
+  --mx: 50vw;
+  --my: 35vh;
+}
+
+.cursor-spotlight {
+  background: radial-gradient(
+    520px circle at var(--mx) var(--my),
+    rgba(var(--theme-accent-rgb), 0.1),
+    transparent 65%
+  );
+  transition: background 120ms linear;
+}
+
+/* Slow breathing depth glows */
+@keyframes ambientFloatSky {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(28px, 22px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes ambientFloatAmber {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(-24px, -18px, 0) scale(1.06);
+    opacity: 1;
+  }
+}
+
+.ambient-orb-sky {
+  animation: ambientFloatSky 12s ease-in-out infinite;
+}
+
+.ambient-orb-amber {
+  animation: ambientFloatAmber 15s ease-in-out infinite;
+}
+
+/* Subtle shimmering gradient on hero name */
+@keyframes nameShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.hero-name-shimmer {
+  background: linear-gradient(
+    115deg,
+    var(--theme-text) 15%,
+    var(--theme-shimmer-mid) 40%,
+    var(--theme-accent) 52%,
+    var(--theme-text) 68%,
+    var(--theme-text) 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nameShimmer 8s ease-in-out infinite;
+}
+
+/* Tactile shimmer sweep on primary CTA */
+.cta-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-120%) skewX(-18deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta-shimmer:hover::after {
+  transform: translateX(120%) skewX(-18deg);
+}
+
+/* Interactive cursor-following spotlight inside Bento navigation cards */
+.bento-spotlight {
+  --cx: 50%;
+  --cy: 50%;
+}
+
+.bento-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    180px circle at var(--cx) var(--cy),
+    rgba(var(--theme-accent-rgb), 0.2),
+    transparent 70%
+  );
+}
+
+.bento-spotlight-amber::before {
+  background: radial-gradient(
+    180px circle at var(--cx) var(--cy),
+    rgba(var(--theme-highlight-rgb), 0.22),
+    transparent 70%
+  );
+}
+
+.bento-spotlight:hover::before {
+  opacity: 1;
+}
+
+/* 2.5D Orbital centerpiece animations */
+.orbital-tilt {
+  --orb-rx: 0deg;
+  --orb-ry: 0deg;
+  transform: rotateX(var(--orb-rx)) rotateY(var(--orb-ry));
+  transition: transform 280ms ease-out;
+}
+
+@keyframes orbSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes orbBreathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+.orbital-spin-slow {
+  animation: orbSpin 26s linear infinite;
+}
+
+.orbital-spin-mid {
+  animation: orbSpin 18s linear infinite;
+}
+
+.orbital-spin-reverse {
+  animation: orbSpinReverse 16s linear infinite;
+}
+
+.orbital-breathe {
+  animation: orbBreathe 4.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .hero-name-shimmer {
+    background: none;
+    color: var(--theme-text);
+  }
+
+  .cursor-spotlight,
+  .bento-spotlight::before {
+    display: none;
+  }
+}
