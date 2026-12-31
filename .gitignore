@@ -3,9 +3,12 @@ node_modules/
 .pnp
 .pnp.js
 
-# Environment & Secrets (NEVER commit real credentials or phone numbers)
+# Environment & Secrets (NEVER commit real credentials, local env files, or duplicates)
 .env
 .env.*
+.env_*
+.env*
+*.env
 !.env.example
 *.pem
 *.key
